@@ -229,11 +229,14 @@ function sodanItem(m){
  +'<textarea data-decided="'+m.id+'" placeholder="話し合って決まったことをメモ">'+esc(m.decided||'')+'</textarea>'
  +'<div style="height:8px"></div><button class="sub" data-savedecided="'+m.id+'">決まったことを保存</button>';
  return '<div class="item" style="cursor:default">'
+ +'<div style="display:flex;justify-content:space-between;align-items:flex-start">'
  +'<label style="margin:0;font-weight:400">'
  +'<input type="checkbox" data-resolved="'+m.id+'" '+(m.resolved?'checked':'')+' style="width:auto"> '
  +'<span class="'+(m.resolved?'done':'')+'"><b>'+esc(m.text).replace(/\n/g,'<br>')+'</b></span></label>'
- +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　決まりました':'')
- +' <button class="danger" data-delmemo="'+m.id+'">消す</button></div>'
+ +'</div>'
+ +'<button data-memomenu="'+m.id+'" aria-label="メニュー" '
+ +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:2px 6px">☰</button></div>'
+ +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　決まりました':'')+'</div>'
  +decided
  +'</div>';
 }
@@ -249,21 +252,27 @@ function renderSodan(){
  $('detailPane').classList.add('open');
  var shares=state.memos.filter(function(m){return m.kind==='share'}).slice().reverse();
  var sodans=state.memos.filter(function(m){return m.kind!=='share'}).slice().reverse();
- $('listPane').innerHTML='<h2>共有事項</h2>'
- +'<button class="act" id="addShare" style="background:#1e8e5a">共有したいことを追加</button>'
+ $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+ +'<h2 style="margin:0">共有事項</h2>'
+ +'<button class="act" id="addShare" style="background:#1e8e5a">共有したいことを追加</button></div>'
  +addForm('share')
  +(shares.length?shares.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">共有事項はまだありません</div>');
- $('detailPane').innerHTML='<h2>相談したいこと</h2>'
+ $('detailPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+ +'<h2 style="margin:0">相談したいこと</h2>'
+ +'<button class="act" id="addSodan">相談を追加</button></div>'
  +'<div class="meta" style="margin-bottom:10px">木曜の学年会で、ここを見ながら話し合い、決まったことをメモしてください。</div>'
- +'<button class="act" id="addSodan">相談を追加</button>'
  +addForm('sodan')
  +(sodans.length?sodans.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">相談したいことはまだありません</div>');
  document.querySelectorAll('[data-resolved]').forEach(function(c){c.onchange=function(){
   var m=state.memos.find(function(x){return x.id===c.getAttribute('data-resolved')});
   if(m){m.resolved=c.checked;changed()}
  }});
- document.querySelectorAll('[data-delmemo]').forEach(function(b){b.onclick=function(){
-  state.memos=state.memos.filter(function(m){return m.id!==b.getAttribute('data-delmemo')});changed();
+ document.querySelectorAll('[data-memomenu]').forEach(function(b){b.onclick=function(){
+  var id=b.getAttribute('data-memomenu');
+  var m=state.memos.find(function(x){return x.id===id});
+  if(confirm('「'+(m?m.text:'')+'」を消しますか？')){
+   state.memos=state.memos.filter(function(x){return x.id!==id});changed();
+  }
  }});
  document.querySelectorAll('[data-savedecided]').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-savedecided');
