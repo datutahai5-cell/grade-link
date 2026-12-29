@@ -164,11 +164,21 @@ function renderDetail(){
  var e=selEvent?findEvent(selEvent):null;
  if(!e){$('detailPane').innerHTML='<h2>詳細</h2><div class="meta">左の行事の名前を押すと、ここに詳細とサブタスクが出ます。</div>';return}
  var t=today(),subs=subsOf(e),links=e.links||[];
- $('detailPane').innerHTML='<h2>'+esc(e.title)+'</h2>'
+ $('detailPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center">'
+ +'<h2 style="margin:0">'+esc(e.title)+'</h2>'
+ +'<button class="sub" id="openLink">資料を追加</button></div>'
+ +'<div id="linkForm" style="display:none;margin:12px 0">'
+ +'<input id="lkTitle2" placeholder="資料の名前"><div style="height:8px"></div>'
+ +'<input id="lkUrl2" placeholder="https://…">'
+ +'<div style="height:10px"></div><div class="row">'
+ +'<button class="act" id="addLink2">添付する</button>'
+ +'<button class="sub" id="cancelLink">やめる</button></div></div>'
  +'<div class="meta">行事の日付：'+fmt(e.date)+'　'+esc(e.by||'')
 +'</div>'
  +(e.note?'<p>'+esc(e.note)+'</p>':'')
- +'<div class="sec">サブタスク</div>'
+ +'<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px">'
+ +'<span class="sec" style="margin:0">サブタスク</span>'
+ +'<button class="act" id="openSub">サブタスクを追加</button></div>'
  +(subs.length?subs.map(function(x){
    var over=!x.done&&x.due&&x.due<t;
    return '<div class="item" style="cursor:default">'
@@ -184,8 +194,6 @@ function renderDetail(){
    +'<div style="height:8px"></div><button class="sub" data-savememo="'+x.id+'">メモを保存</button></div>'
    +'</div>';
   }).join(''):'<div class="meta">サブタスクはまだありません</div>')
- +'<div style="height:14px"></div>'
- +'<button class="act" id="openSub">サブタスクを追加</button>'
  +'<div id="subForm" style="display:none;margin-top:14px">'
  +'<input id="subTitle" placeholder="サブタスクの名前"><div style="height:8px"></div>'
  +'<div class="row"><input id="subAsg" placeholder="担当" style="flex:1;min-width:100px">'
@@ -227,6 +235,17 @@ function renderDetail(){
   x.memo=document.querySelector('[data-memotext="'+id+'"]').value.trim();
   changed();
  }});
+ $('openLink').onclick=function(){
+  var f=$('linkForm');f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')$('lkTitle2').focus();
+ };
+ $('cancelLink').onclick=function(){$('linkForm').style.display='none'};
+ $('addLink2').onclick=function(){
+  if(!$('lkUrl2').value.trim()){alert('資料のURLを入れてください');return}
+  e.links=e.links||[];
+  e.links.push(stamp({title:$('lkTitle2').value.trim(),url:$('lkUrl2').value.trim()}));
+  changed();
+ };
  $('openSub').onclick=function(){
   var f=$('subForm');f.style.display=f.style.display==='none'?'block':'none';
   if(f.style.display==='block')$('subTitle').focus();
