@@ -283,7 +283,7 @@ function renderSodan(){
   if(m.week===selWeek)return true;
   return selWeek===curWeek&&m.week<selWeek&&!m.resolved;
  }).slice().reverse();
- var weekNav='<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">'
+ var weekNav='<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px">'
  +'<button class="sub" id="prevWeek">◀ 前の週</button>'
  +'<b>'+fmt(selWeek)+'（木）の学年会</b>'
  +(selWeek===curWeek?'<span class="meta">今週</span>':'')
