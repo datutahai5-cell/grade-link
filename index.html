@@ -163,7 +163,7 @@ function renderDetail(){
    +'<span><input type="checkbox" data-sub="'+x.id+'" '+(x.done?'checked':'')+' style="width:auto"> '
    +'<span class="'+(x.done?'done':'')+'" data-submemo="'+x.id+'" style="cursor:pointer" title="押すとメモが出ます">'+esc(x.title)+'</span></span>'
    +'<button data-submenu="'+x.id+'" aria-label="サブタスクのメニュー" '
-   +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:2px 6px">☰</button></div>'
+   +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:0 6px;margin-top:-8px">☰</button></div>'
    +'<div class="meta">担当：'+esc(x.assignee||'未定')
    +'　期日：<span class="'+(over?'over':'')+'">'+(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span></div>'
    +'<div id="memo-'+x.id+'" style="display:none;margin-top:8px">'
@@ -235,7 +235,7 @@ function sodanItem(m){
  +'<span class="'+(m.resolved?'done':'')+'"><b>'+esc(m.text).replace(/\n/g,'<br>')+'</b></span></label>'
  +'</div>'
  +'<button data-memomenu="'+m.id+'" aria-label="メニュー" '
- +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:2px 6px">☰</button></div>'
+ +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:0 6px;margin-top:-8px">☰</button></div>'
  +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　決まりました':'')+'</div>'
  +decided
  +'</div>';
@@ -260,7 +260,6 @@ function renderSodan(){
  $('detailPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
  +'<h2 style="margin:0">相談したいこと</h2>'
  +'<button class="act" id="addSodan">相談を追加</button></div>'
- +'<div class="meta" style="margin-bottom:10px">木曜の学年会で、ここを見ながら話し合い、決まったことをメモしてください。</div>'
  +addForm('sodan')
  +(sodans.length?sodans.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">相談したいことはまだありません</div>');
  document.querySelectorAll('[data-resolved]').forEach(function(c){c.onchange=function(){
