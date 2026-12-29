@@ -121,8 +121,8 @@ function render(){
 }
 function renderEvents(){
  $('weekBar').innerHTML='';
- $('listPane').style.background='';
- $('detailPane').style.background='';
+ $('listPane').style.background='#f4f8fb';
+ $('detailPane').style.background='#fbfaf5';
  var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
  if(selEvent&&!findEvent(selEvent))selEvent=null;
  $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
@@ -361,8 +361,8 @@ function bulletize(el){
 }
 function renderShurei(){
  $('weekBar').innerHTML='';
- $('listPane').style.background='';
- $('detailPane').style.background='';
+ $('listPane').style.background='#f7f5fb';
+ $('detailPane').style.background='#fbfaf5';
  $('detailPane').classList.add('open');
  var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
  if(selShurei&&!sh.find(function(m){return m.id===selShurei}))selShurei=null;
