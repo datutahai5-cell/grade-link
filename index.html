@@ -224,27 +224,28 @@ function renderDetail(){
  }});
 }
 function renderSodan(){
- $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">相談は真ん中の画面で返信できます。</div>';
+ $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">木曜の学年会で、ここを見ながら話し合い、決まったことをメモしてください。</div>';
  $('detailPane').classList.remove('open');
  $('listPane').innerHTML='<h2>学年会で相談したいこと</h2>'
  +(state.memos.length?state.memos.slice().reverse().map(function(m){
-   var replies=m.replies||[];
-   return '<div class="item" style="cursor:default"><label style="margin:0;font-weight:400">'
+   var kind=m.kind==='share'?'共有':'相談';
+   return '<div class="item" style="cursor:default">'
+   +'<span style="background:'+(m.kind==='share'?'#e6f4ea':'#e8f2fc')+';border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800">'+kind+'</span> '
+   +'<label style="margin:0;font-weight:400">'
    +'<input type="checkbox" data-resolved="'+m.id+'" '+(m.resolved?'checked':'')+' style="width:auto"> '
    +'<span class="'+(m.resolved?'done':'')+'"><b>'+esc(m.text).replace(/\n/g,'<br>')+'</b></span></label>'
-   +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　解決済み':'　相談中')
+   +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　決まりました':'')
    +' <button class="danger" data-delmemo="'+m.id+'">消す</button></div>'
-   +replies.map(function(r){
-     return '<div style="margin:6px 0 0 28px">'+esc(r.text).replace(/\n/g,'<br>')
-     +' <span class="meta">'+esc(r.by||'')+'</span></div>';
-   }).join('')
-   +'<div class="row" style="margin:8px 0 0 28px">'
-   +'<input placeholder="返信を書く" data-replyinput="'+m.id+'" style="flex:2;min-width:160px">'
-   +'<button class="sub" data-addreply="'+m.id+'">返信</button></div></div>';
-  }).join(''):'<div class="meta">相談はまだありません</div>')
- +'<label>相談を追加</label>'
- +'<textarea id="memoText" placeholder="学年で相談したいこと"></textarea>'
- +'<div style="height:10px"></div><button class="act" id="addMemo">相談を追加</button>';
+   +'<label style="margin:10px 0 5px">決まったこと</label>'
+   +'<textarea data-decided="'+m.id+'" placeholder="話し合って決まったことをメモ">'+esc(m.decided||'')+'</textarea>'
+   +'<div style="height:8px"></div><button class="sub" data-savedecided="'+m.id+'">決まったことを保存</button>'
+   +'</div>';
+  }).join(''):'<div class="meta">まだありません</div>')
+ +'<label>追加する</label>'
+ +'<textarea id="memoText" placeholder="相談したいこと・共有したいこと（子どもの個人情報以外）"></textarea>'
+ +'<div style="height:10px"></div><div class="row">'
+ +'<button class="act" id="addSodan">相談を追加</button>'
+ +'<button class="act" id="addShare" style="background:#1e8e5a">共有したいことを追加</button></div>';
  document.querySelectorAll('[data-resolved]').forEach(function(c){c.onchange=function(){
   var m=state.memos.find(function(x){return x.id===c.getAttribute('data-resolved')});
   if(m){m.resolved=c.checked;changed()}
@@ -252,17 +253,20 @@ function renderSodan(){
  document.querySelectorAll('[data-delmemo]').forEach(function(b){b.onclick=function(){
   state.memos=state.memos.filter(function(m){return m.id!==b.getAttribute('data-delmemo')});changed();
  }});
- document.querySelectorAll('[data-addreply]').forEach(function(b){b.onclick=function(){
-  var id=b.getAttribute('data-addreply');
-  var input=document.querySelector('[data-replyinput="'+id+'"]');
-  if(!input.value.trim()){alert('返信を入れてください');return}
+ document.querySelectorAll('[data-savedecided]').forEach(function(b){b.onclick=function(){
+  var id=b.getAttribute('data-savedecided');
   var m=state.memos.find(function(x){return x.id===id});if(!m)return;
-  m.replies=m.replies||[];m.replies.push(stamp({text:input.value.trim()}));changed();
+  m.decided=document.querySelector('[data-decided="'+id+'"]').value.trim();
+  if(m.decided)m.resolved=true;
+  changed();
  }});
- $('addMemo').onclick=function(){
-  if(!$('memoText').value.trim())return;
-  state.memos.push(stamp({text:$('memoText').value.trim(),replies:[],resolved:false}));changed();
- };
+ function add(kind){
+  if(!$('memoText').value.trim()){alert('内容を入れてください');return}
+  state.memos.push(stamp({text:$('memoText').value.trim(),kind:kind,decided:'',resolved:false}));
+  changed();
+ }
+ $('addSodan').onclick=function(){add('sodan')};
+ $('addShare').onclick=function(){add('share')};
 }
 function renderShurei(){
  $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">終礼メモは真ん中の画面で書けます。</div>';
