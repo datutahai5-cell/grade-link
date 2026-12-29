@@ -125,7 +125,15 @@ function renderEvents(){
  $('detailPane').style.background='';
  var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
  if(selEvent&&!findEvent(selEvent))selEvent=null;
- $('listPane').innerHTML='<h2>行事</h2>'
+ $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+ +'<h2 style="margin:0">行事</h2>'
+ +'<button class="act" id="openEv">行事を追加</button></div>'
+ +'<div id="evForm" style="display:none;margin-bottom:14px">'
+ +'<input type="date" id="evDate" value="'+today()+'"><div style="height:8px"></div>'
+ +'<input id="evTitle" placeholder="行事の名前（例：学習参観）"><div style="height:8px"></div>'
+ +'<input id="evNote" placeholder="メモ（任意）"><div style="height:10px"></div>'
+ +'<div class="row"><button class="act" id="addEvent">追加する</button>'
+ +'<button class="sub" id="cancelEv">やめる</button></div></div>'
  +(ev.length?ev.map(function(e){
    var subs=subsOf(e),done=subs.filter(function(x){return x.done}).length;
    return '<div class="item'+(e.id===selEvent?' sel':'')+'" data-ev="'+e.id+'">'
@@ -133,16 +141,17 @@ function renderEvents(){
    +'<div class="meta">'+fmt(e.date)
    +(subs.length?'　サブタスク '+done+'/'+subs.length:'')+'</div></div>';
   }).join(''):'<div class="meta">行事はまだありません</div>')
- +'<label>行事を追加</label>'
- +'<input type="date" id="evDate" value="'+today()+'"><div style="height:8px"></div>'
- +'<input id="evTitle" placeholder="行事の名前（例：学習参観）"><div style="height:8px"></div>'
- +'<input id="evNote" placeholder="メモ（任意）"><div style="height:10px"></div>'
- +'<button class="act" id="addEvent">行事を追加</button>';
+ +'';
  document.querySelectorAll('[data-ev]').forEach(function(el){
   el.onclick=function(){selEvent=el.getAttribute('data-ev');render();
    $('detailPane').classList.add('open');
    if(window.innerWidth<=900)$('detailPane').scrollIntoView({behavior:'smooth'});};
  });
+ $('openEv').onclick=function(){
+  var f=$('evForm');f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')$('evTitle').focus();
+ };
+ $('cancelEv').onclick=function(){$('evForm').style.display='none'};
  $('addEvent').onclick=function(){
   if(!$('evDate').value||!$('evTitle').value.trim()){alert('日付と行事の名前を入れてください');return}
   var e=stamp({date:$('evDate').value,title:$('evTitle').value.trim(),
