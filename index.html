@@ -179,9 +179,11 @@ function renderDetail(){
  +'<div style="height:10px"></div><button class="act" id="addSub">サブタスクを追加</button>'
  +'<div class="sec">関係する資料</div>'
  +(links.length?links.map(function(l){
-   return '<div class="item" style="cursor:default"><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'
-   +esc(l.title||l.url)+'</a> <span class="meta">'+esc(l.by||'')+'</span>'
-   +' <button class="danger" data-dellink="'+l.id+'">消す</button></div>';
+   return '<div class="item" style="cursor:default;display:flex;justify-content:space-between;align-items:center">'
+   +'<span><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.title||l.url)+'</a>'
+   +' <span class="meta">'+esc(l.by||'')+'</span></span>'
+   +'<button data-dellink="'+l.id+'" aria-label="メニュー" '
+   +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:0 6px">☰</button></div>';
   }).join(''):'<div class="meta">資料はまだありません</div>')
  +'<label>資料を添付</label>'
  +'<input id="lkTitle" placeholder="資料の名前"><div style="height:8px"></div>'
@@ -220,7 +222,11 @@ function renderDetail(){
   e.links=links;links.push(stamp({title:$('lkTitle').value.trim(),url:url}));changed();
  };
  document.querySelectorAll('[data-dellink]').forEach(function(b){b.onclick=function(){
-  e.links=links.filter(function(y){return y.id!==b.getAttribute('data-dellink')});changed();
+  var id=b.getAttribute('data-dellink');
+  var l=links.find(function(y){return y.id===id});
+  if(confirm('「'+(l?(l.title||l.url):'')+'」を消しますか？')){
+   e.links=links.filter(function(y){return y.id!==id});changed();
+  }
  }});
 }
 function sodanItem(m){
@@ -329,7 +335,10 @@ function renderShurei(){
   }).join(''):'<div class="meta">終礼メモはまだありません</div>');
  var sel=sh.find(function(m){return m.id===selShurei});
  $('detailPane').innerHTML=sel
-  ?'<h2>'+fmt(sel.date)+'の終礼メモ</h2>'
+  ?'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+   +'<h2 style="margin:0">'+fmt(sel.date)+'の終礼メモ</h2>'
+   +'<button id="delShurei" aria-label="メニュー" '
+   +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:0 6px">☰</button></div>'
    +'<p style="white-space:pre-wrap">'+esc(sel.text)+'</p>'
    +'<div class="meta">'+esc(sel.by||'')+'</div>'
    +'<div style="height:12px"></div>'
@@ -337,8 +346,7 @@ function renderShurei(){
    +'<div id="shEditBox" style="display:none;margin-top:12px">'
    +'<textarea id="shEdit">'+esc(sel.text)+'</textarea>'
    +'<div style="height:10px"></div><div class="row">'
-   +'<button class="sub" id="saveShurei">保存</button>'
-   +'<button class="sub" id="delShurei">このメモを消す</button></div></div>'
+   +'<button class="sub" id="saveShurei">保存</button></div></div>'
   :'<h2>詳細</h2><div class="meta">左の日付を押すと、その日の終礼メモが出ます。</div>';
  document.querySelectorAll('[data-sh]').forEach(function(el){
   el.onclick=function(){selShurei=el.getAttribute('data-sh');render()};
