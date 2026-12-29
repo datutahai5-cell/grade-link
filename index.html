@@ -224,31 +224,40 @@ function renderDetail(){
  }});
 }
 function sodanItem(m){
+ var decided=m.kind==='share'?''
+ :'<label style="margin:10px 0 5px">決まったこと</label>'
+ +'<textarea data-decided="'+m.id+'" placeholder="話し合って決まったことをメモ">'+esc(m.decided||'')+'</textarea>'
+ +'<div style="height:8px"></div><button class="sub" data-savedecided="'+m.id+'">決まったことを保存</button>';
  return '<div class="item" style="cursor:default">'
  +'<label style="margin:0;font-weight:400">'
  +'<input type="checkbox" data-resolved="'+m.id+'" '+(m.resolved?'checked':'')+' style="width:auto"> '
  +'<span class="'+(m.resolved?'done':'')+'"><b>'+esc(m.text).replace(/\n/g,'<br>')+'</b></span></label>'
  +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　決まりました':'')
  +' <button class="danger" data-delmemo="'+m.id+'">消す</button></div>'
- +'<label style="margin:10px 0 5px">決まったこと</label>'
- +'<textarea data-decided="'+m.id+'" placeholder="話し合って決まったことをメモ">'+esc(m.decided||'')+'</textarea>'
- +'<div style="height:8px"></div><button class="sub" data-savedecided="'+m.id+'">決まったことを保存</button>'
+ +decided
  +'</div>';
+}
+function addForm(kind){
+ var label=kind==='share'?'共有したいこと':'相談したいこと';
+ return '<div id="addform-'+kind+'" style="display:none;margin:12px 0">'
+ +'<textarea id="addtext-'+kind+'" placeholder="'+label+'（子どもの個人情報以外）"></textarea>'
+ +'<div style="height:8px"></div><div class="row">'
+ +'<button class="act" data-addsave="'+kind+'">追加する</button>'
+ +'<button class="sub" data-addcancel="'+kind+'">やめる</button></div></div>';
 }
 function renderSodan(){
  $('detailPane').classList.add('open');
  var shares=state.memos.filter(function(m){return m.kind==='share'}).slice().reverse();
  var sodans=state.memos.filter(function(m){return m.kind!=='share'}).slice().reverse();
  $('listPane').innerHTML='<h2>共有事項</h2>'
- +(shares.length?shares.map(sodanItem).join(''):'<div class="meta">共有事項はまだありません</div>')
- +'<label>追加する</label>'
- +'<textarea id="memoText" placeholder="相談したいこと・共有したいこと（子どもの個人情報以外）"></textarea>'
- +'<div style="height:10px"></div><div class="row">'
- +'<button class="act" id="addSodan">相談を追加</button>'
- +'<button class="act" id="addShare" style="background:#1e8e5a">共有したいことを追加</button></div>';
+ +'<button class="act" id="addShare" style="background:#1e8e5a">共有したいことを追加</button>'
+ +addForm('share')
+ +(shares.length?shares.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">共有事項はまだありません</div>');
  $('detailPane').innerHTML='<h2>相談したいこと</h2>'
  +'<div class="meta" style="margin-bottom:10px">木曜の学年会で、ここを見ながら話し合い、決まったことをメモしてください。</div>'
- +(sodans.length?sodans.map(sodanItem).join(''):'<div class="meta">相談したいことはまだありません</div>');
+ +'<button class="act" id="addSodan">相談を追加</button>'
+ +addForm('sodan')
+ +(sodans.length?sodans.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">相談したいことはまだありません</div>');
  document.querySelectorAll('[data-resolved]').forEach(function(c){c.onchange=function(){
   var m=state.memos.find(function(x){return x.id===c.getAttribute('data-resolved')});
   if(m){m.resolved=c.checked;changed()}
@@ -263,13 +272,23 @@ function renderSodan(){
   if(m.decided)m.resolved=true;
   changed();
  }});
- function add(kind){
-  if(!$('memoText').value.trim()){alert('内容を入れてください');return}
-  state.memos.push(stamp({text:$('memoText').value.trim(),kind:kind,decided:'',resolved:false}));
-  changed();
+ function openForm(kind){
+  var f=$('addform-'+kind);
+  f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')$('addtext-'+kind).focus();
  }
- $('addSodan').onclick=function(){add('sodan')};
- $('addShare').onclick=function(){add('share')};
+ $('addSodan').onclick=function(){openForm('sodan')};
+ $('addShare').onclick=function(){openForm('share')};
+ document.querySelectorAll('[data-addcancel]').forEach(function(b){b.onclick=function(){
+  $('addform-'+b.getAttribute('data-addcancel')).style.display='none';
+ }});
+ document.querySelectorAll('[data-addsave]').forEach(function(b){b.onclick=function(){
+  var kind=b.getAttribute('data-addsave');
+  var text=$('addtext-'+kind).value.trim();
+  if(!text){alert('内容を入れてください');return}
+  state.memos.push(stamp({text:text,kind:kind,decided:'',resolved:false}));
+  changed();
+ }});
 }
 function renderShurei(){
  $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">終礼メモは真ん中の画面で書けます。</div>';
