@@ -205,14 +205,13 @@ function renderDetail(){
  +'<div style="height:10px"></div><div class="row">'
  +'<button class="act" id="addSub">追加する</button>'
  +'<button class="sub" id="cancelSub">やめる</button></div></div>'
- +'<div class="sec">関係する資料</div>'
- +(links.length?links.map(function(l){
+ +(links.length?'<div style="height:10px"></div>'+links.map(function(l){
    return '<div class="item" style="cursor:default;display:flex;justify-content:space-between;align-items:center">'
    +'<span><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.title||l.url)+'</a>'
    +' <span class="meta">'+esc(l.by||'')+'</span></span>'
    +'<button data-dellink="'+l.id+'" aria-label="メニュー" '
    +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:0 6px">☰</button></div>';
-  }).join(''):'<div class="meta">資料はまだありません</div>')
+  }).join(''):'')
  +'';
  document.querySelectorAll('[data-sub]').forEach(function(c){c.onchange=function(){
   var x=subs.find(function(y){return y.id===c.getAttribute('data-sub')});
