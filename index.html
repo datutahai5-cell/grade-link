@@ -115,12 +115,13 @@ function render(){
        return '<div style="margin:5px 0 0 28px"><label style="margin:0;font-weight:400">'
        +'<input type="checkbox" data-sub="'+e.id+':'+x.id+':'+y.id+'" '+(y.done?'checked':'')+' style="width:auto"> '
        +'<span class="'+(y.done?'done':'')+'">'+esc(y.title)+'</span></label>'
-       +(y.assignee?' <span class="meta">担当：'+esc(y.assignee)+'</span>':'')
+       +(y.assignee?' <span class="meta">担当：'+esc(y.assignee)+'</span>':'')+(y.due?' <span class="meta">期日：'+fmt(y.due)+'</span>':'')
        +' <button class="danger" data-delsub="'+e.id+':'+x.id+':'+y.id+'">消す</button></div>';
      }).join('')
      +'<div class="row" style="margin:7px 0 0 28px">'
      +'<input placeholder="サブタスクを追加" data-subinput="'+e.id+':'+x.id+'" style="flex:2;min-width:140px;padding:9px">'
      +'<input placeholder="担当" data-subasg="'+e.id+':'+x.id+'" style="flex:1;min-width:80px;padding:9px">'
+     +'<input type="date" data-subdue="'+e.id+':'+x.id+'" style="flex:1;min-width:140px;padding:9px">'
      +'<button class="sub" data-addsub="'+e.id+':'+x.id+'">追加</button></div></div>';
    }).join(''):'<div class="meta">タスクはまだありません</div>')
   +'<div class="row" style="margin-top:10px">'
@@ -194,7 +195,7 @@ function bind(){
   var x=e.tasks.find(function(y){return y.id===p[1]});if(!x)return;
   x.subtasks=x.subtasks||[];
   x.subtasks.push(stamp({title:title,
-   assignee:document.querySelector('[data-subasg="'+key+'"]').value.trim(),done:false}));
+   assignee:document.querySelector('[data-subasg="'+key+'"]').value.trim(),due:document.querySelector('[data-subdue="'+key+'"]').value,done:false}));
   x.done=false;changed();
  }});
  document.querySelectorAll('[data-sub]').forEach(function(c){c.onchange=function(){
