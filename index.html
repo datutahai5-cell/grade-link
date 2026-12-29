@@ -296,6 +296,19 @@ function renderSodan(){
   changed();
  }});
 }
+function bulletize(el){
+ el.addEventListener('focus',function(){
+  if(!el.value)el.value='・';
+ });
+ el.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'){
+   ev.preventDefault();
+   var pos=el.selectionStart;
+   el.value=el.value.slice(0,pos)+'\n・'+el.value.slice(el.selectionEnd);
+   el.selectionStart=el.selectionEnd=pos+2;
+  }
+ });
+}
 function renderShurei(){
  $('detailPane').classList.add('open');
  var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
@@ -335,6 +348,7 @@ function renderShurei(){
   if(f.style.display==='block')$('shText').focus();
  };
  $('cancelShurei').onclick=function(){$('shForm').style.display='none'};
+ bulletize($('shText'));
  $('addShurei').onclick=function(){
   if(!$('shText').value.trim()){alert('メモを入れてください');return}
   state.shurei=state.shurei||[];
@@ -342,6 +356,7 @@ function renderShurei(){
   state.shurei.push(m);selShurei=m.id;changed();
  };
  if(sel){
+  bulletize($('shEdit'));
   $('openShEdit').onclick=function(){
    var f=$('shEditBox');f.style.display=f.style.display==='none'?'block':'none';
   };
