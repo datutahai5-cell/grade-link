@@ -74,7 +74,7 @@ a{color:var(--main,#1f6fd6);font-weight:700}
 <div id="weekBar" style="min-height:52px;padding:14px 20px 0 230px;box-sizing:border-box"></div>
 <div class="layout" id="layout">
  <nav>
-  <button data-view="events">行事 <span class="count" id="cEvents"></span></button>
+  <button data-view="events">学年タスク <span class="count" id="cEvents"></span></button>
   <button data-view="sodan">学年会で相談したいこと <span class="count" id="cSodan"></span></button>
   <button data-view="shurei">終礼メモ <span class="count" id="cShurei"></span></button>
  </nav>
@@ -96,7 +96,7 @@ function fmt(d){if(!d)return'';var p=d.split('-');return parseInt(p[1],10)+'月'
 function myName(){return localStorage.getItem('grade_link_name')||''}
 function stamp(o){o.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);o.by=myName();return o}
 function changed(){saveLocal();render();scheduleSync()}
-/* 旧データ（タスク＋サブタスク）を、行事のサブタスクに寄せる */
+/* 旧データ（タスク＋サブタスク）を、学年タスクのサブタスクに寄せる */
 function subsOf(e){
  if(e.subtasks)return e.subtasks;
  var out=[];
@@ -131,11 +131,11 @@ function renderEvents(){
  var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
  if(selEvent&&!findEvent(selEvent))selEvent=null;
  $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
- +'<h2 style="margin:0">行事</h2>'
- +'<button class="act" id="openEv">行事を追加</button></div>'
+ +'<h2 style="margin:0">学年タスク</h2>'
+ +'<button class="act" id="openEv">学年タスクを追加</button></div>'
  +'<div id="evForm" style="display:none;margin-bottom:14px">'
  +'<input type="date" id="evDate" value="'+today()+'"><div style="height:8px"></div>'
- +'<input id="evTitle" placeholder="行事の名前（例：学習参観）"><div style="height:8px"></div>'
+ +'<input id="evTitle" placeholder="学年タスクの名前（例：学習参観）"><div style="height:8px"></div>'
  +'<input id="evNote" placeholder="メモ（任意）"><div style="height:10px"></div>'
  +'<div class="row"><button class="act" id="addEvent">追加する</button>'
  +'<button class="sub" id="cancelEv">やめる</button></div></div>'
@@ -145,7 +145,7 @@ function renderEvents(){
    +'<b>'+esc(e.title)+'</b>'
    +'<div class="meta">'+fmt(e.date)
    +(subs.length?'　サブタスク '+done+'/'+subs.length:'')+'</div></div>';
-  }).join(''):'<div class="meta">行事はまだありません</div>')
+  }).join(''):'<div class="meta">学年タスクはまだありません</div>')
  +'';
  document.querySelectorAll('[data-ev]').forEach(function(el){
   el.onclick=function(){selEvent=el.getAttribute('data-ev');render();
@@ -158,7 +158,7 @@ function renderEvents(){
  };
  $('cancelEv').onclick=function(){$('evForm').style.display='none'};
  $('addEvent').onclick=function(){
-  if(!$('evDate').value||!$('evTitle').value.trim()){alert('日付と行事の名前を入れてください');return}
+  if(!$('evDate').value||!$('evTitle').value.trim()){alert('日付と学年タスクの名前を入れてください');return}
   var e=stamp({date:$('evDate').value,title:$('evTitle').value.trim(),
    note:$('evNote').value.trim(),subtasks:[],links:[]});
   state.events.push(e);selEvent=e.id;changed();
@@ -167,7 +167,7 @@ function renderEvents(){
 }
 function renderDetail(){
  var e=selEvent?findEvent(selEvent):null;
- if(!e){$('detailPane').innerHTML='<h2>詳細</h2><div class="meta">左の行事の名前を押すと、ここに詳細とサブタスクが出ます。</div>';return}
+ if(!e){$('detailPane').innerHTML='<h2>詳細</h2><div class="meta">左の学年タスクの名前を押すと、ここに詳細とサブタスクが出ます。</div>';return}
  var t=today(),subs=subsOf(e),links=e.links||[];
  $('detailPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center">'
  +'<h2 style="margin:0">'+esc(e.title)+'</h2>'
@@ -178,7 +178,7 @@ function renderDetail(){
  +'<div style="height:10px"></div><div class="row">'
  +'<button class="act" id="addLink2">添付する</button>'
  +'<button class="sub" id="cancelLink">やめる</button></div></div>'
- +'<div class="meta">行事の日付：'+fmt(e.date)+'　'+esc(e.by||'')
+ +'<div class="meta">学年タスクの日付：'+fmt(e.date)+'　'+esc(e.by||'')
 +'</div>'
  +(e.note?'<p>'+esc(e.note)+'</p>':'')
  +'<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px">'
