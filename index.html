@@ -80,7 +80,7 @@ a{color:var(--main,#1f6fd6);font-weight:700}
 var KEY='grade_link_v2',CFG='grade_link_cfg_v1';
 var state=load()||{events:[],memos:[],shurei:[],version:0};
 var cfg={};try{cfg=JSON.parse(localStorage.getItem(CFG)||'{}')}catch(e){}
-var view='events',selEvent=null,syncTimer=null;
+var view='events',selEvent=null,selShurei=null,syncTimer=null;
 function $(id){return document.getElementById(id)}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function saveLocal(){localStorage.setItem(KEY,JSON.stringify(state))}
@@ -297,28 +297,56 @@ function renderSodan(){
  }});
 }
 function renderShurei(){
- $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">終礼メモは真ん中の画面で書けます。</div>';
- $('detailPane').classList.remove('open');
+ $('detailPane').classList.add('open');
  var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
- $('listPane').innerHTML='<h2>終礼メモ</h2>'
- +(sh.length?sh.map(function(m){
-   return '<div class="item" style="cursor:default"><b>'+fmt(m.date)+'</b>　'
-   +esc(m.text).replace(/\n/g,'<br>')
-   +'<div class="meta">'+esc(m.by||'')
-   +' <button class="danger" data-delsh="'+m.id+'">消す</button></div></div>';
-  }).join(''):'<div class="meta">終礼メモはまだありません</div>')
- +'<label>終礼メモを追加</label>'
+ if(selShurei&&!sh.find(function(m){return m.id===selShurei}))selShurei=null;
+ $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+ +'<h2 style="margin:0">終礼メモ</h2>'
+ +'<button class="act" id="openShurei">終礼メモを追加</button></div>'
+ +'<div id="shForm" style="display:none;margin-bottom:14px">'
  +'<input type="date" id="shDate" value="'+today()+'"><div style="height:8px"></div>'
  +'<textarea id="shText" placeholder="終礼で伝えること・決まったこと"></textarea>'
- +'<div style="height:10px"></div><button class="act" id="addShurei">終礼メモを追加</button>';
- document.querySelectorAll('[data-delsh]').forEach(function(b){b.onclick=function(){
-  state.shurei=(state.shurei||[]).filter(function(m){return m.id!==b.getAttribute('data-delsh')});changed();
- }});
+ +'<div style="height:10px"></div><div class="row">'
+ +'<button class="act" id="addShurei">追加する</button>'
+ +'<button class="sub" id="cancelShurei">やめる</button></div></div>'
+ +(sh.length?sh.map(function(m){
+   return '<div class="item'+(m.id===selShurei?' sel':'')+'" data-sh="'+m.id+'">'
+   +'<b>'+fmt(m.date)+'</b>'
+   +'<div class="meta">'+esc((m.text||'').slice(0,30))+'</div></div>';
+  }).join(''):'<div class="meta">終礼メモはまだありません</div>');
+ var sel=sh.find(function(m){return m.id===selShurei});
+ $('detailPane').innerHTML=sel
+  ?'<h2>'+fmt(sel.date)+'の終礼メモ</h2>'
+   +'<p style="white-space:pre-wrap">'+esc(sel.text)+'</p>'
+   +'<div class="meta">'+esc(sel.by||'')+'</div>'
+   +'<label>メモを直す</label>'
+   +'<textarea id="shEdit">'+esc(sel.text)+'</textarea>'
+   +'<div style="height:10px"></div><div class="row">'
+   +'<button class="sub" id="saveShurei">保存</button>'
+   +'<button class="sub" id="delShurei">このメモを消す</button></div>'
+  :'<h2>詳細</h2><div class="meta">左の日付を押すと、その日の終礼メモが出ます。</div>';
+ document.querySelectorAll('[data-sh]').forEach(function(el){
+  el.onclick=function(){selShurei=el.getAttribute('data-sh');render()};
+ });
+ $('openShurei').onclick=function(){
+  var f=$('shForm');f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')$('shText').focus();
+ };
+ $('cancelShurei').onclick=function(){$('shForm').style.display='none'};
  $('addShurei').onclick=function(){
   if(!$('shText').value.trim()){alert('メモを入れてください');return}
   state.shurei=state.shurei||[];
-  state.shurei.push(stamp({date:$('shDate').value||today(),text:$('shText').value.trim()}));changed();
+  var m=stamp({date:$('shDate').value||today(),text:$('shText').value.trim()});
+  state.shurei.push(m);selShurei=m.id;changed();
  };
+ if(sel){
+  $('saveShurei').onclick=function(){sel.text=$('shEdit').value.trim();changed()};
+  $('delShurei').onclick=function(){
+   if(!confirm(fmt(sel.date)+'の終礼メモを消しますか？'))return;
+   state.shurei=(state.shurei||[]).filter(function(m){return m.id!==sel.id});
+   selShurei=null;changed();
+  };
+ }
 }
 $('settingsBtn').onclick=function(){
  var el=$('settings'),open=el.style.display==='none';
