@@ -40,6 +40,17 @@ small{color:#5a7188}a{color:#1f6fd6;font-weight:700}
  <div class="row"><input id="myName" placeholder="例：大図" style="flex:1;min-width:160px"><button id="saveName">保存</button></div>
  <div class="meta" id="syncState"></div>
 </div>
+<div class="card"><h2>シート連携（最初の1回だけ）</h2>
+ <p><small>全員の画面に同じ内容を出すための設定です。設定した端末では次から自動で同期します。</small></p>
+ <label>ウェブアプリURL</label><input id="gasUrl" placeholder="https://script.google.com/macros/s/…/exec">
+ <label>接続キー</label><input id="gasToken" placeholder="先生同士で決めた合言葉">
+ <div style="height:12px"></div>
+ <div class="row"><button id="saveSync">連携設定を保存</button>
+ <button class="sub" id="pullBtn">シートから読み込む</button>
+ <button class="sub" id="pushBtn">今すぐ同期</button></div>
+ <div class="meta" id="syncMsg"></div>
+</div>
+</div>
 
 <div class="card"><h2>行事</h2><div id="events"></div>
  <label>行事を追加</label>
@@ -62,17 +73,6 @@ small{color:#5a7188}a{color:#1f6fd6;font-weight:700}
  <button id="addShurei">終礼メモを追加</button>
 </div>
 
-<div class="card"><h2>シート連携（最初の1回だけ）</h2>
- <p><small>全員の画面に同じ内容を出すための設定です。設定した端末では次から自動で同期します。</small></p>
- <label>ウェブアプリURL</label><input id="gasUrl" placeholder="https://script.google.com/macros/s/…/exec">
- <label>接続キー</label><input id="gasToken" placeholder="先生同士で決めた合言葉">
- <div style="height:12px"></div>
- <div class="row"><button id="saveSync">連携設定を保存</button>
- <button class="sub" id="pullBtn">シートから読み込む</button>
- <button class="sub" id="pushBtn">今すぐ同期</button></div>
- <div class="meta" id="syncMsg"></div>
-</div>
-</div>
 </main>
 <script>
 var KEY='grade_link_v2',CFG='grade_link_cfg_v1';
