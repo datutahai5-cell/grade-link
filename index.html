@@ -358,8 +358,6 @@ function renderShurei(){
  $('detailPane').classList.add('open');
  var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
  if(selShurei&&!sh.find(function(m){return m.id===selShurei}))selShurei=null;
- $('weekBar').style.display='block';
- $('weekBar').innerHTML=weekNav;
  $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
  +'<h2 style="margin:0">終礼メモ</h2>'
  +'<button class="act" id="openShurei">終礼メモを追加</button></div>'
