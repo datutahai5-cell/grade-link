@@ -7,268 +7,275 @@
 <meta name="apple-mobile-web-app-title" content="Grade Link">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#eef4fb;color:#1c2b3a}
-header{background:#1f6fd6;color:#fff;padding:16px}
-header h1{margin:0;font-size:26px}header .sub{opacity:.9;margin-top:4px;font-size:14px}
-main{max-width:760px;margin:0 auto;padding:14px}
-.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(20,60,120,.08)}
-.card h2{margin:0 0 10px;font-size:20px}
-.event{border:2px solid #d7e5f5;border-radius:14px;padding:14px;margin:12px 0}
-.event h3{margin:0;font-size:20px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,textarea{font-size:17px;padding:11px;border:2px solid #c9d8ea;border-radius:10px;width:100%}
-textarea{min-height:70px}
-button{font-size:16px;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:#1f6fd6;color:#fff;cursor:pointer}
-button.sub{background:#e6eef8;color:#1f4d80;padding:9px 13px}
-button.danger{background:#fdecec;color:#b3261e;padding:6px 10px;font-size:14px}
+header{background:#1f6fd6;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:24px}
+#settingsBtn{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;font-size:22px;padding:6px 13px;cursor:pointer}
+.layout{display:grid;grid-template-columns:220px 1fr 1.1fr;gap:0;min-height:calc(100vh - 62px)}
+nav{background:#dcebf7;padding:16px 10px}
+nav button{display:block;width:100%;text-align:left;background:transparent;border:0;font-size:17px;font-weight:700;
+ padding:13px 12px;border-radius:10px;cursor:pointer;color:#1c2b3a}
+nav button.active{background:#fff;box-shadow:0 1px 6px rgba(20,60,120,.12)}
+nav .count{float:right;color:#5a7188;font-weight:400}
+.pane{padding:18px;background:#fff;border-left:1px solid #dbe7f3;overflow:auto}
+.pane h2{margin:0 0 14px;font-size:22px}
+.item{padding:12px 10px;border-bottom:1px solid #eef3fa;cursor:pointer;border-radius:10px}
+.item:hover{background:#f4f8fd}.item.sel{background:#e8f2fc}
 .meta{color:#5a7188;font-size:14px;margin-top:3px}
-.over{color:#c62828;font-weight:800}
-.done{opacity:.55;text-decoration:line-through}
+.over{color:#c62828;font-weight:800}.done{opacity:.55;text-decoration:line-through}
+input,textarea{font-size:16px;padding:10px;border:2px solid #c9d8ea;border-radius:10px;width:100%}
+textarea{min-height:64px}
+button.act{font-size:15px;font-weight:700;border:0;border-radius:10px;padding:10px 15px;background:#1f6fd6;color:#fff;cursor:pointer}
+button.sub{background:#e6eef8;color:#1f4d80;border:0;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer}
+button.danger{background:#fdecec;color:#b3261e;border:0;border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 label{display:block;font-weight:700;margin:12px 0 6px}
-small{color:#5a7188}a{color:#1f6fd6;font-weight:700}
-.sec{font-weight:800;margin:14px 0 6px;color:#1f4d80}
-.item{padding:7px 0;border-bottom:1px solid #eef3fa}
+.sec{font-weight:800;margin:18px 0 8px;color:#1f4d80}
+a{color:#1f6fd6;font-weight:700}
+#settings{max-width:720px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(20,60,120,.08)}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ nav{display:flex;gap:6px;padding:10px}
+ nav button{flex:1;text-align:center;font-size:15px;padding:11px 4px}
+ nav .count{float:none;margin-left:5px}
+ .pane{border-left:0;border-top:1px solid #dbe7f3}
+ #detailPane{display:none}
+ #detailPane.open{display:block}
+}
 </style></head><body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start">
-<div><h1>Grade Link</h1><div class="sub">行事ごとに、タスクと資料をみんなで共有</div></div>
-<button id="settingsBtn" aria-label="設定" style="background:rgba(255,255,255,.18);font-size:24px;padding:8px 14px">☰</button>
-</div></header>
-<main>
+<header><h1>Grade Link</h1><button id="settingsBtn" aria-label="設定">☰</button></header>
+
 <div id="settings" style="display:none">
-<div class="card">
- <h2>設定</h2>
- <label for="myName">あなたの名前（書いた人として表示されます）</label>
- <div class="row"><input id="myName" placeholder="例：大図" style="flex:1;min-width:160px"><button id="saveName">保存</button></div>
- <div class="meta" id="syncState"></div>
-</div>
-<div class="card"><h2>シート連携（最初の1回だけ）</h2>
- <p><small>全員の画面に同じ内容を出すための設定です。設定した端末では次から自動で同期します。</small></p>
- <label>ウェブアプリURL</label><input id="gasUrl" placeholder="https://script.google.com/macros/s/…/exec">
- <label>接続キー</label><input id="gasToken" placeholder="先生同士で決めた合言葉">
- <div style="height:12px"></div>
- <div class="row"><button id="saveSync">連携設定を保存</button>
- <button class="sub" id="pullBtn">シートから読み込む</button>
- <button class="sub" id="pushBtn">今すぐ同期</button></div>
- <div class="meta" id="syncMsg"></div>
-</div>
-</div>
-
-<div id="home">
-<div class="card"><h2>行事</h2><div id="events"></div>
- <label>行事を追加</label>
- <input type="date" id="evDate"><div style="height:8px"></div>
- <input id="evTitle" placeholder="行事の名前（例：学習参観）"><div style="height:8px"></div>
- <input id="evNote" placeholder="メモ（任意）"><div style="height:10px"></div>
- <button id="addEvent">行事を追加</button>
+ <div class="card"><h2>設定</h2>
+  <label for="myName">あなたの名前（書いた人として表示されます）</label>
+  <div class="row"><input id="myName" placeholder="例：大図" style="flex:1;min-width:160px">
+  <button class="act" id="saveName">保存</button></div>
+  <div class="meta" id="syncState"></div>
+ </div>
+ <div class="card"><h2>シート連携（最初の1回だけ）</h2>
+  <p class="meta">全員の画面に同じ内容を出すための設定です。</p>
+  <label>ウェブアプリURL</label><input id="gasUrl" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>接続キー</label><input id="gasToken" placeholder="先生同士で決めた合言葉">
+  <div style="height:12px"></div>
+  <div class="row"><button class="act" id="saveSync">連携設定を保存</button>
+  <button class="sub" id="pullBtn">シートから読み込む</button>
+  <button class="sub" id="pushBtn">今すぐ同期</button></div>
+  <div class="meta" id="syncMsg"></div>
+ </div>
 </div>
 
-<div class="card"><h2>学年会で相談したいこと</h2><div id="memos"></div>
- <label>相談を追加</label>
- <textarea id="memoText" placeholder="学年で相談したいこと（例：参観の日の下校時刻はどうしますか？）"></textarea><div style="height:10px"></div>
- <button id="addMemo">相談を追加</button>
+<div class="layout" id="layout">
+ <nav>
+  <button data-view="events">行事 <span class="count" id="cEvents"></span></button>
+  <button data-view="sodan">学年会で相談したいこと <span class="count" id="cSodan"></span></button>
+  <button data-view="shurei">終礼メモ <span class="count" id="cShurei"></span></button>
+ </nav>
+ <section class="pane" id="listPane"></section>
+ <section class="pane" id="detailPane"></section>
 </div>
 
-<div class="card"><h2>終礼メモ</h2><div id="shurei"></div>
- <label>終礼メモを追加</label>
- <input type="date" id="shDate"><div style="height:8px"></div>
- <textarea id="shText" placeholder="終礼で伝えること・決まったこと"></textarea><div style="height:10px"></div>
- <button id="addShurei">終礼メモを追加</button>
-</div>
-
-</main>
 <script>
 var KEY='grade_link_v2',CFG='grade_link_cfg_v1';
 var state=load()||{events:[],memos:[],shurei:[],version:0};
 var cfg={};try{cfg=JSON.parse(localStorage.getItem(CFG)||'{}')}catch(e){}
-var syncTimer=null;
+var view='events',selEvent=null,syncTimer=null;
 function $(id){return document.getElementById(id)}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function saveLocal(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function fmt(d){if(!d)return'';var p=d.split('-');return parseInt(p[1],10)+'/'+parseInt(p[2],10)}
+function fmt(d){if(!d)return'';var p=d.split('-');return parseInt(p[1],10)+'月'+parseInt(p[2],10)+'日'}
 function myName(){return localStorage.getItem('grade_link_name')||''}
 function stamp(o){o.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);o.by=myName();return o}
 function changed(){saveLocal();render();scheduleSync()}
+/* 旧データ（タスク＋サブタスク）を、行事のサブタスクに寄せる */
+function subsOf(e){
+ if(e.subtasks)return e.subtasks;
+ var out=[];
+ (e.tasks||[]).forEach(function(t){
+  out.push({id:t.id,title:t.title,assignee:t.assignee||'',due:t.due||'',done:!!t.done,by:t.by||''});
+  (t.subtasks||[]).forEach(function(y){
+   out.push({id:y.id,title:y.title,assignee:y.assignee||'',due:y.due||'',done:!!y.done,by:y.by||''});
+  });
+ });
+ e.subtasks=out;delete e.tasks;
+ return out;
+}
 function findEvent(id){return state.events.find(function(e){return e.id===id})}
 function render(){
  $('myName').value=myName();
- var t=today();
- var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
- $('events').innerHTML=ev.length?ev.map(function(e){
-  var tasks=e.tasks||[],links=e.links||[];
-  var done=tasks.filter(function(x){return x.done}).length;
-  return '<div class="event"><h3>'+fmt(e.date)+'　'+esc(e.title)+'</h3>'
-  +(e.note?'<div>'+esc(e.note)+'</div>':'')
-  +'<div class="meta">'+esc(e.by||'')+(tasks.length?'　タスク '+done+'/'+tasks.length+' 完了':'')
-  +' <button class="danger" data-delev="'+e.id+'">行事を消す</button></div>'
-  +'<div class="sec">この行事に向けたタスク</div>'
-  +(tasks.length?tasks.map(function(x){
-     var over=!x.done&&x.due&&x.due<t;
-     var subs=x.subtasks||[];
-     return '<div class="item"><label style="margin:0;font-weight:400">'
-     +'<input type="checkbox" data-task="'+e.id+':'+x.id+'" '+(x.done?'checked':'')+' style="width:auto"> '
-     +'<span class="'+(x.done?'done':'')+'"><b>'+esc(x.title)+'</b></span></label>'
-     +'<div class="meta">担当：'+esc(x.assignee||'未定')+'　期日：<span class="'+(over?'over':'')+'">'
-     +(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span>　'+esc(x.by||'')
-     +' <button class="danger" data-deltask="'+e.id+':'+x.id+'">消す</button></div>'
-     +subs.map(function(y){
-       return '<div style="margin:5px 0 0 28px"><label style="margin:0;font-weight:400">'
-       +'<input type="checkbox" data-sub="'+e.id+':'+x.id+':'+y.id+'" '+(y.done?'checked':'')+' style="width:auto"> '
-       +'<span class="'+(y.done?'done':'')+'">'+esc(y.title)+'</span></label>'
-       +(y.assignee?' <span class="meta">担当：'+esc(y.assignee)+'</span>':'')+(y.due?' <span class="meta">期日：'+fmt(y.due)+'</span>':'')
-       +' <button class="danger" data-delsub="'+e.id+':'+x.id+':'+y.id+'">消す</button></div>';
-     }).join('')
-     +'<div class="row" style="margin:7px 0 0 28px">'
-     +'<input placeholder="サブタスクを追加" data-subinput="'+e.id+':'+x.id+'" style="flex:2;min-width:140px;padding:9px">'
-     +'<input placeholder="担当" data-subasg="'+e.id+':'+x.id+'" style="flex:1;min-width:80px;padding:9px">'
-     +'<input type="date" data-subdue="'+e.id+':'+x.id+'" style="flex:1;min-width:140px;padding:9px">'
-     +'<button class="sub" data-addsub="'+e.id+':'+x.id+'">追加</button></div></div>';
-   }).join(''):'<div class="meta">タスクはまだありません</div>')
-  +'<div class="row" style="margin-top:10px">'
-  +'<input placeholder="タスクを追加" data-tkinput="'+e.id+'" style="flex:2;min-width:150px;padding:10px">'
-  +'<input placeholder="担当" data-tkasg="'+e.id+'" style="flex:1;min-width:80px;padding:10px">'
-  +'<input type="date" data-tkdue="'+e.id+'" style="flex:1;min-width:140px;padding:10px">'
-  +'<button class="sub" data-addtask="'+e.id+'">タスク追加</button></div>'
-  +'<div class="sec">関係する資料</div>'
-  +(links.length?links.map(function(l){
-     return '<div class="item">📎 <a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.title||l.url)+'</a>'
-     +' <span class="meta">'+esc(l.by||'')+'</span>'
-     +' <button class="danger" data-dellink="'+e.id+':'+l.id+'">消す</button></div>';
-   }).join(''):'<div class="meta">資料はまだありません</div>')
-  +'<div class="row" style="margin-top:10px">'
-  +'<input placeholder="資料の名前" data-lktitle="'+e.id+'" style="flex:1;min-width:130px;padding:10px">'
-  +'<input placeholder="https://…" data-lkurl="'+e.id+'" style="flex:2;min-width:170px;padding:10px">'
-  +'<button class="sub" data-addlink="'+e.id+'">資料を添付</button></div>'
-  +'</div>';
- }).join(''):'<div class="meta">行事はまだありません</div>';
- $('memos').innerHTML=state.memos.length?state.memos.slice().reverse().map(function(m){
-  var replies=m.replies||[];
-  return '<div class="item"><label style="margin:0;font-weight:400">'
-  +'<input type="checkbox" data-resolved="'+m.id+'" '+(m.resolved?'checked':'')+' style="width:auto"> '
-  +'<span class="'+(m.resolved?'done':'')+'"><b>'+esc(m.text).replace(/\n/g,'<br>')+'</b></span></label>'
-  +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　解決済み':'　相談中')
-  +' <button class="danger" data-delmemo="'+m.id+'">消す</button></div>'
-  +replies.map(function(r){
-    return '<div style="margin:6px 0 0 28px">'+esc(r.text).replace(/\n/g,'<br>')
-    +' <span class="meta">'+esc(r.by||'')+'</span></div>';
-  }).join('')
-  +'<div class="row" style="margin:8px 0 0 28px">'
-  +'<input placeholder="返信を書く" data-replyinput="'+m.id+'" style="flex:2;min-width:160px;padding:9px">'
-  +'<button class="sub" data-addreply="'+m.id+'">返信</button></div></div>';
- }).join(''):'<div class="meta">相談はまだありません</div>';
- var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
- $('shurei').innerHTML=sh.length?sh.map(function(m){
-  return '<div class="item"><b>'+fmt(m.date)+'</b>　'+esc(m.text).replace(/\n/g,'<br>')
-  +'<div class="meta">'+esc(m.by||'')+' <button class="danger" data-delsh="'+m.id+'">消す</button></div></div>';
- }).join(''):'<div class="meta">終礼メモはまだありません</div>';
- bind();
+ $('cEvents').textContent=state.events.length;
+ $('cSodan').textContent=state.memos.filter(function(m){return !m.resolved}).length;
+ $('cShurei').textContent=(state.shurei||[]).length;
+ document.querySelectorAll('nav button').forEach(function(b){
+  b.classList.toggle('active',b.getAttribute('data-view')===view);
+  b.onclick=function(){view=b.getAttribute('data-view');render()};
+ });
+ if(view==='events')renderEvents();
+ else if(view==='sodan')renderSodan();
+ else renderShurei();
  $('syncState').textContent=cfg.url?'シート連携：設定済み':'シート連携：未設定（この端末だけに保存中）';
 }
-function bind(){
- document.querySelectorAll('[data-delev]').forEach(function(b){b.onclick=function(){
-  if(!confirm('この行事と中のタスク・資料を消しますか？'))return;
-  state.events=state.events.filter(function(e){return e.id!==b.getAttribute('data-delev')});changed();
- }});
- document.querySelectorAll('[data-addtask]').forEach(function(b){b.onclick=function(){
-  var id=b.getAttribute('data-addtask'),e=findEvent(id);if(!e)return;
-  var title=document.querySelector('[data-tkinput="'+id+'"]').value.trim();
-  if(!title){alert('タスクの名前を入れてください');return}
-  e.tasks=e.tasks||[];
-  e.tasks.push(stamp({title:title,
-   assignee:document.querySelector('[data-tkasg="'+id+'"]').value.trim(),
-   due:document.querySelector('[data-tkdue="'+id+'"]').value,done:false,subtasks:[]}));
-  changed();
- }});
- document.querySelectorAll('[data-task]').forEach(function(c){c.onchange=function(){
-  var p=c.getAttribute('data-task').split(':'),e=findEvent(p[0]);if(!e)return;
-  var x=e.tasks.find(function(y){return y.id===p[1]});
+function renderEvents(){
+ var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
+ if(selEvent&&!findEvent(selEvent))selEvent=null;
+ $('listPane').innerHTML='<h2>行事</h2>'
+ +(ev.length?ev.map(function(e){
+   var subs=subsOf(e),done=subs.filter(function(x){return x.done}).length;
+   return '<div class="item'+(e.id===selEvent?' sel':'')+'" data-ev="'+e.id+'">'
+   +'<b>'+esc(e.title)+'</b>'
+   +'<div class="meta">'+fmt(e.date)
+   +(subs.length?'　サブタスク '+done+'/'+subs.length:'')+'</div></div>';
+  }).join(''):'<div class="meta">行事はまだありません</div>')
+ +'<label>行事を追加</label>'
+ +'<input type="date" id="evDate" value="'+today()+'"><div style="height:8px"></div>'
+ +'<input id="evTitle" placeholder="行事の名前（例：学習参観）"><div style="height:8px"></div>'
+ +'<input id="evNote" placeholder="メモ（任意）"><div style="height:10px"></div>'
+ +'<button class="act" id="addEvent">行事を追加</button>';
+ document.querySelectorAll('[data-ev]').forEach(function(el){
+  el.onclick=function(){selEvent=el.getAttribute('data-ev');render();
+   $('detailPane').classList.add('open');
+   if(window.innerWidth<=900)$('detailPane').scrollIntoView({behavior:'smooth'});};
+ });
+ $('addEvent').onclick=function(){
+  if(!$('evDate').value||!$('evTitle').value.trim()){alert('日付と行事の名前を入れてください');return}
+  var e=stamp({date:$('evDate').value,title:$('evTitle').value.trim(),
+   note:$('evNote').value.trim(),subtasks:[],links:[]});
+  state.events.push(e);selEvent=e.id;changed();
+ };
+ renderDetail();
+}
+function renderDetail(){
+ var e=selEvent?findEvent(selEvent):null;
+ if(!e){$('detailPane').innerHTML='<h2>詳細</h2><div class="meta">左の行事の名前を押すと、ここに詳細とサブタスクが出ます。</div>';return}
+ var t=today(),subs=subsOf(e),links=e.links||[];
+ $('detailPane').innerHTML='<h2>'+esc(e.title)+'</h2>'
+ +'<div class="meta">行事の日付：'+fmt(e.date)+'　'+esc(e.by||'')
+ +' <button class="danger" id="delEv">行事を消す</button></div>'
+ +(e.note?'<p>'+esc(e.note)+'</p>':'')
+ +'<div class="sec">サブタスク</div>'
+ +(subs.length?subs.map(function(x){
+   var over=!x.done&&x.due&&x.due<t;
+   return '<div class="item" style="cursor:default"><label style="margin:0;font-weight:400">'
+   +'<input type="checkbox" data-sub="'+x.id+'" '+(x.done?'checked':'')+' style="width:auto"> '
+   +'<span class="'+(x.done?'done':'')+'">'+esc(x.title)+'</span></label>'
+   +'<div class="meta">担当：'+esc(x.assignee||'未定')
+   +'　期日：<span class="'+(over?'over':'')+'">'+(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span>'
+   +' <button class="danger" data-delsub="'+x.id+'">消す</button></div></div>';
+  }).join(''):'<div class="meta">サブタスクはまだありません</div>')
+ +'<label>サブタスクを追加</label>'
+ +'<input id="subTitle" placeholder="サブタスクの名前"><div style="height:8px"></div>'
+ +'<div class="row"><input id="subAsg" placeholder="担当" style="flex:1;min-width:100px">'
+ +'<input type="date" id="subDue" style="flex:1;min-width:150px"></div>'
+ +'<div style="height:10px"></div><button class="act" id="addSub">サブタスクを追加</button>'
+ +'<div class="sec">関係する資料</div>'
+ +(links.length?links.map(function(l){
+   return '<div class="item" style="cursor:default"><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'
+   +esc(l.title||l.url)+'</a> <span class="meta">'+esc(l.by||'')+'</span>'
+   +' <button class="danger" data-dellink="'+l.id+'">消す</button></div>';
+  }).join(''):'<div class="meta">資料はまだありません</div>')
+ +'<label>資料を添付</label>'
+ +'<input id="lkTitle" placeholder="資料の名前"><div style="height:8px"></div>'
+ +'<input id="lkUrl" placeholder="https://…"><div style="height:10px"></div>'
+ +'<button class="sub" id="addLink">資料を添付</button>';
+ $('delEv').onclick=function(){
+  if(!confirm('この行事と中のサブタスク・資料を消しますか？'))return;
+  state.events=state.events.filter(function(x){return x.id!==e.id});selEvent=null;changed();
+ };
+ document.querySelectorAll('[data-sub]').forEach(function(c){c.onchange=function(){
+  var x=subs.find(function(y){return y.id===c.getAttribute('data-sub')});
   if(x){x.done=c.checked;changed()}
  }});
- document.querySelectorAll('[data-deltask]').forEach(function(b){b.onclick=function(){
-  var p=b.getAttribute('data-deltask').split(':'),e=findEvent(p[0]);if(!e)return;
-  e.tasks=e.tasks.filter(function(y){return y.id!==p[1]});changed();
- }});
- document.querySelectorAll('[data-addsub]').forEach(function(b){b.onclick=function(){
-  var key=b.getAttribute('data-addsub'),p=key.split(':'),e=findEvent(p[0]);if(!e)return;
-  var title=document.querySelector('[data-subinput="'+key+'"]').value.trim();
-  if(!title){alert('サブタスクの名前を入れてください');return}
-  var x=e.tasks.find(function(y){return y.id===p[1]});if(!x)return;
-  x.subtasks=x.subtasks||[];
-  x.subtasks.push(stamp({title:title,
-   assignee:document.querySelector('[data-subasg="'+key+'"]').value.trim(),due:document.querySelector('[data-subdue="'+key+'"]').value,done:false}));
-  x.done=false;changed();
- }});
- document.querySelectorAll('[data-sub]').forEach(function(c){c.onchange=function(){
-  var p=c.getAttribute('data-sub').split(':'),e=findEvent(p[0]);if(!e)return;
-  var x=e.tasks.find(function(y){return y.id===p[1]});if(!x)return;
-  var sub=(x.subtasks||[]).find(function(y){return y.id===p[2]});
-  if(sub){sub.done=c.checked;
-   if(x.subtasks.length&&x.subtasks.every(function(y){return y.done}))x.done=true;
-   changed()}
- }});
  document.querySelectorAll('[data-delsub]').forEach(function(b){b.onclick=function(){
-  var p=b.getAttribute('data-delsub').split(':'),e=findEvent(p[0]);if(!e)return;
-  var x=e.tasks.find(function(y){return y.id===p[1]});if(!x)return;
-  x.subtasks=(x.subtasks||[]).filter(function(y){return y.id!==p[2]});changed();
+  e.subtasks=subs.filter(function(y){return y.id!==b.getAttribute('data-delsub')});changed();
  }});
- document.querySelectorAll('[data-addlink]').forEach(function(b){b.onclick=function(){
-  var id=b.getAttribute('data-addlink'),e=findEvent(id);if(!e)return;
-  var url=document.querySelector('[data-lkurl="'+id+'"]').value.trim();
-  if(!/^https?:\/\//.test(url)){alert('リンクは https:// から始まる形で入れてください');return}
-  e.links=e.links||[];
-  e.links.push(stamp({title:document.querySelector('[data-lktitle="'+id+'"]').value.trim(),url:url}));
+ $('addSub').onclick=function(){
+  if(!$('subTitle').value.trim()){alert('サブタスクの名前を入れてください');return}
+  subs.push(stamp({title:$('subTitle').value.trim(),assignee:$('subAsg').value.trim(),
+   due:$('subDue').value,done:false}));
   changed();
- }});
+ };
+ $('addLink').onclick=function(){
+  var url=$('lkUrl').value.trim();
+  if(!/^https?:\/\//.test(url)){alert('リンクは https:// から始まる形で入れてください');return}
+  e.links=links;links.push(stamp({title:$('lkTitle').value.trim(),url:url}));changed();
+ };
  document.querySelectorAll('[data-dellink]').forEach(function(b){b.onclick=function(){
-  var p=b.getAttribute('data-dellink').split(':'),e=findEvent(p[0]);if(!e)return;
-  e.links=e.links.filter(function(y){return y.id!==p[1]});changed();
+  e.links=links.filter(function(y){return y.id!==b.getAttribute('data-dellink')});changed();
  }});
- document.querySelectorAll('[data-delmemo]').forEach(function(b){b.onclick=function(){
-  state.memos=state.memos.filter(function(m){return m.id!==b.getAttribute('data-delmemo')});changed();
- }});
- document.querySelectorAll('[data-delsh]').forEach(function(b){b.onclick=function(){
-  state.shurei=(state.shurei||[]).filter(function(m){return m.id!==b.getAttribute('data-delsh')});changed();
- }});
+}
+function renderSodan(){
+ $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">相談は真ん中の画面で返信できます。</div>';
+ $('detailPane').classList.remove('open');
+ $('listPane').innerHTML='<h2>学年会で相談したいこと</h2>'
+ +(state.memos.length?state.memos.slice().reverse().map(function(m){
+   var replies=m.replies||[];
+   return '<div class="item" style="cursor:default"><label style="margin:0;font-weight:400">'
+   +'<input type="checkbox" data-resolved="'+m.id+'" '+(m.resolved?'checked':'')+' style="width:auto"> '
+   +'<span class="'+(m.resolved?'done':'')+'"><b>'+esc(m.text).replace(/\n/g,'<br>')+'</b></span></label>'
+   +'<div class="meta">'+esc(m.by||'')+(m.resolved?'　解決済み':'　相談中')
+   +' <button class="danger" data-delmemo="'+m.id+'">消す</button></div>'
+   +replies.map(function(r){
+     return '<div style="margin:6px 0 0 28px">'+esc(r.text).replace(/\n/g,'<br>')
+     +' <span class="meta">'+esc(r.by||'')+'</span></div>';
+   }).join('')
+   +'<div class="row" style="margin:8px 0 0 28px">'
+   +'<input placeholder="返信を書く" data-replyinput="'+m.id+'" style="flex:2;min-width:160px">'
+   +'<button class="sub" data-addreply="'+m.id+'">返信</button></div></div>';
+  }).join(''):'<div class="meta">相談はまだありません</div>')
+ +'<label>相談を追加</label>'
+ +'<textarea id="memoText" placeholder="学年で相談したいこと"></textarea>'
+ +'<div style="height:10px"></div><button class="act" id="addMemo">相談を追加</button>';
  document.querySelectorAll('[data-resolved]').forEach(function(c){c.onchange=function(){
   var m=state.memos.find(function(x){return x.id===c.getAttribute('data-resolved')});
   if(m){m.resolved=c.checked;changed()}
+ }});
+ document.querySelectorAll('[data-delmemo]').forEach(function(b){b.onclick=function(){
+  state.memos=state.memos.filter(function(m){return m.id!==b.getAttribute('data-delmemo')});changed();
  }});
  document.querySelectorAll('[data-addreply]').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-addreply');
   var input=document.querySelector('[data-replyinput="'+id+'"]');
   if(!input.value.trim()){alert('返信を入れてください');return}
   var m=state.memos.find(function(x){return x.id===id});if(!m)return;
-  m.replies=m.replies||[];
-  m.replies.push(stamp({text:input.value.trim()}));
-  changed();
+  m.replies=m.replies||[];m.replies.push(stamp({text:input.value.trim()}));changed();
  }});
+ $('addMemo').onclick=function(){
+  if(!$('memoText').value.trim())return;
+  state.memos.push(stamp({text:$('memoText').value.trim(),replies:[],resolved:false}));changed();
+ };
+}
+function renderShurei(){
+ $('detailPane').innerHTML='<h2>詳細</h2><div class="meta">終礼メモは真ん中の画面で書けます。</div>';
+ $('detailPane').classList.remove('open');
+ var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
+ $('listPane').innerHTML='<h2>終礼メモ</h2>'
+ +(sh.length?sh.map(function(m){
+   return '<div class="item" style="cursor:default"><b>'+fmt(m.date)+'</b>　'
+   +esc(m.text).replace(/\n/g,'<br>')
+   +'<div class="meta">'+esc(m.by||'')
+   +' <button class="danger" data-delsh="'+m.id+'">消す</button></div></div>';
+  }).join(''):'<div class="meta">終礼メモはまだありません</div>')
+ +'<label>終礼メモを追加</label>'
+ +'<input type="date" id="shDate" value="'+today()+'"><div style="height:8px"></div>'
+ +'<textarea id="shText" placeholder="終礼で伝えること・決まったこと"></textarea>'
+ +'<div style="height:10px"></div><button class="act" id="addShurei">終礼メモを追加</button>';
+ document.querySelectorAll('[data-delsh]').forEach(function(b){b.onclick=function(){
+  state.shurei=(state.shurei||[]).filter(function(m){return m.id!==b.getAttribute('data-delsh')});changed();
+ }});
+ $('addShurei').onclick=function(){
+  if(!$('shText').value.trim()){alert('メモを入れてください');return}
+  state.shurei=state.shurei||[];
+  state.shurei.push(stamp({date:$('shDate').value||today(),text:$('shText').value.trim()}));changed();
+ };
 }
 $('settingsBtn').onclick=function(){
- var el=$('settings'),home=$('home');
- var open=el.style.display==='none';
+ var el=$('settings'),open=el.style.display==='none';
  el.style.display=open?'block':'none';
- home.style.display=open?'none':'block';
+ $('layout').style.display=open?'none':'grid';
  window.scrollTo(0,0);
 };
 $('saveName').onclick=function(){localStorage.setItem('grade_link_name',$('myName').value.trim());render()};
-$('addEvent').onclick=function(){
- if(!$('evDate').value||!$('evTitle').value.trim()){alert('日付と行事の名前を入れてください');return}
- state.events.push(stamp({date:$('evDate').value,title:$('evTitle').value.trim(),
-  note:$('evNote').value.trim(),tasks:[],links:[]}));
- $('evTitle').value='';$('evNote').value='';changed();
-};
-$('addMemo').onclick=function(){
- if(!$('memoText').value.trim())return;
- state.memos.push(stamp({text:$('memoText').value.trim(),replies:[],resolved:false}));$('memoText').value='';changed();
-};
-$('evDate').value=today();
-$('shDate').value=today();
-$('addShurei').onclick=function(){
- if(!$('shText').value.trim()){alert('メモを入れてください');return}
- state.shurei=state.shurei||[];
- state.shurei.push(stamp({date:$('shDate').value||today(),text:$('shText').value.trim()}));
- $('shText').value='';changed();
-};
 $('gasUrl').value=cfg.url||'';$('gasToken').value=cfg.token||'';
 $('saveSync').onclick=function(){
  cfg={url:$('gasUrl').value.trim(),token:$('gasToken').value.trim()};
