@@ -66,7 +66,7 @@ a{color:var(--main,#1f6fd6);font-weight:700}
  </div>
 </div>
 
-<div id="weekBar" style="display:none;padding:14px 20px 0 230px"></div>
+<div id="weekBar" style="min-height:52px;padding:14px 20px 0 230px;box-sizing:border-box"></div>
 <div class="layout" id="layout">
  <nav>
   <button data-view="events">行事 <span class="count" id="cEvents"></span></button>
@@ -120,7 +120,7 @@ function render(){
  $('syncState').textContent=cfg.url?'シート連携：設定済み':'シート連携：未設定（この端末だけに保存中）';
 }
 function renderEvents(){
- $('weekBar').style.display='none';
+ $('weekBar').innerHTML='';
  $('listPane').style.background='';
  $('detailPane').style.background='';
  var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
@@ -288,7 +288,6 @@ function renderSodan(){
  +'<b>'+fmt(selWeek)+'（木）の学年会</b>'
  +(selWeek===curWeek?'<span class="meta">今週</span>':'')
  +'<button class="sub" id="nextWeek">次の週 ▶</button></div>';
- $('weekBar').style.display='block';
  $('weekBar').innerHTML=weekNav;
  $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
  +'<h2 style="margin:0;color:#1e7a4c">共有事項</h2>'
@@ -352,7 +351,7 @@ function bulletize(el){
  });
 }
 function renderShurei(){
- $('weekBar').style.display='none';
+ $('weekBar').innerHTML='';
  $('listPane').style.background='';
  $('detailPane').style.background='';
  $('detailPane').classList.add('open');
