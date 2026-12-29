@@ -187,8 +187,9 @@ function renderDetail(){
    +'<span class="'+(x.done?'done':'')+'" data-submemo="'+x.id+'" style="cursor:pointer" title="押すとメモが出ます">'+esc(x.title)+'</span></span>'
    +'<button data-submenu="'+x.id+'" aria-label="サブタスクのメニュー" '
    +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:0 6px;">☰</button></div>'
-   +'<div class="meta">担当：'+esc(x.assignee||'未定')
-   +'　期日：<span class="'+(over?'over':'')+'">'+(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span></div>'
+   +'<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">'
+   +'<span style="background:#e8f2fc;color:#1f4d80;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700">担当：'+esc(x.assignee||'未定')+'</span>'
+   +'<span style="background:'+(over?'#fde8e8':'#fff3e0')+';color:'+(over?'#c0392b':'#9a5b00')+';border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700">期日：'+(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span></div>'
    +'<div id="memo-'+x.id+'" style="display:none;margin-top:8px">'
    +'<textarea data-memotext="'+x.id+'" placeholder="このサブタスクのメモ">'+esc(x.memo||'')+'</textarea>'
    +'<div style="height:8px"></div><button class="sub" data-savememo="'+x.id+'">メモを保存</button></div>'
