@@ -151,22 +151,30 @@ function renderDetail(){
  var t=today(),subs=subsOf(e),links=e.links||[];
  $('detailPane').innerHTML='<h2>'+esc(e.title)+'</h2>'
  +'<div class="meta">行事の日付：'+fmt(e.date)+'　'+esc(e.by||'')
- +' <button class="danger" id="delEv">行事を消す</button></div>'
++'</div>'
  +(e.note?'<p>'+esc(e.note)+'</p>':'')
  +'<div class="sec">サブタスク</div>'
  +(subs.length?subs.map(function(x){
    var over=!x.done&&x.due&&x.due<t;
-   return '<div class="item" style="cursor:default"><label style="margin:0;font-weight:400">'
+   return '<div class="item" style="cursor:default">'
+   +'<div style="display:flex;justify-content:space-between;align-items:flex-start">'
+   +'<label style="margin:0;font-weight:400">'
    +'<input type="checkbox" data-sub="'+x.id+'" '+(x.done?'checked':'')+' style="width:auto"> '
-   +'<span class="'+(x.done?'done':'')+'">'+esc(x.title)+'</span></label>'
+   +'<span class="'+(x.done?'done':'')+'" data-submemo="'+x.id+'" style="cursor:pointer" title="押すとメモが出ます">'+esc(x.title)+'</span></label>'
+   +'<button data-submenu="'+x.id+'" aria-label="サブタスクのメニュー" '
+   +'style="background:transparent;border:0;color:#b9c9da;font-size:18px;cursor:pointer;padding:2px 6px">☰</button></div>'
    +'<div class="meta">担当：'+esc(x.assignee||'未定')
-   +'　期日：<span class="'+(over?'over':'')+'">'+(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span>'
-   +' <button class="danger" data-delsub="'+x.id+'">消す</button></div></div>';
+   +'　期日：<span class="'+(over?'over':'')+'">'+(x.due?fmt(x.due)+(over?'（過ぎています）':''):'なし')+'</span></div>'
+   +'<div id="memo-'+x.id+'" style="display:none;margin-top:8px">'
+   +'<textarea data-memotext="'+x.id+'" placeholder="このサブタスクのメモ">'+esc(x.memo||'')+'</textarea>'
+   +'<div style="height:8px"></div><button class="sub" data-savememo="'+x.id+'">メモを保存</button></div>'
+   +'</div>';
   }).join(''):'<div class="meta">サブタスクはまだありません</div>')
  +'<label>サブタスクを追加</label>'
  +'<input id="subTitle" placeholder="サブタスクの名前"><div style="height:8px"></div>'
  +'<div class="row"><input id="subAsg" placeholder="担当" style="flex:1;min-width:100px">'
  +'<input type="date" id="subDue" style="flex:1;min-width:150px"></div>'
+ +'<div style="height:8px"></div><textarea id="subMemo" placeholder="メモ（任意）"></textarea>'
  +'<div style="height:10px"></div><button class="act" id="addSub">サブタスクを追加</button>'
  +'<div class="sec">関係する資料</div>'
  +(links.length?links.map(function(l){
@@ -178,21 +186,31 @@ function renderDetail(){
  +'<input id="lkTitle" placeholder="資料の名前"><div style="height:8px"></div>'
  +'<input id="lkUrl" placeholder="https://…"><div style="height:10px"></div>'
  +'<button class="sub" id="addLink">資料を添付</button>';
- $('delEv').onclick=function(){
-  if(!confirm('この行事と中のサブタスク・資料を消しますか？'))return;
-  state.events=state.events.filter(function(x){return x.id!==e.id});selEvent=null;changed();
- };
  document.querySelectorAll('[data-sub]').forEach(function(c){c.onchange=function(){
   var x=subs.find(function(y){return y.id===c.getAttribute('data-sub')});
   if(x){x.done=c.checked;changed()}
  }});
- document.querySelectorAll('[data-delsub]').forEach(function(b){b.onclick=function(){
-  e.subtasks=subs.filter(function(y){return y.id!==b.getAttribute('data-delsub')});changed();
+ document.querySelectorAll('[data-submenu]').forEach(function(b){b.onclick=function(){
+  var id=b.getAttribute('data-submenu');
+  var x=subs.find(function(y){return y.id===id});
+  if(confirm('「'+(x?x.title:'')+'」を消しますか？')){
+   e.subtasks=subs.filter(function(y){return y.id!==id});changed();
+  }
+ }});
+ document.querySelectorAll('[data-submemo]').forEach(function(el){el.onclick=function(){
+  var box=$('memo-'+el.getAttribute('data-submemo'));
+  box.style.display=box.style.display==='none'?'block':'none';
+ }});
+ document.querySelectorAll('[data-savememo]').forEach(function(b){b.onclick=function(){
+  var id=b.getAttribute('data-savememo');
+  var x=subs.find(function(y){return y.id===id});if(!x)return;
+  x.memo=document.querySelector('[data-memotext="'+id+'"]').value.trim();
+  changed();
  }});
  $('addSub').onclick=function(){
   if(!$('subTitle').value.trim()){alert('サブタスクの名前を入れてください');return}
   subs.push(stamp({title:$('subTitle').value.trim(),assignee:$('subAsg').value.trim(),
-   due:$('subDue').value,done:false}));
+   due:$('subDue').value,memo:$('subMemo').value.trim(),done:false}));
   changed();
  };
  $('addLink').onclick=function(){
