@@ -119,6 +119,8 @@ function render(){
  $('syncState').textContent=cfg.url?'シート連携：設定済み':'シート連携：未設定（この端末だけに保存中）';
 }
 function renderEvents(){
+ $('listPane').style.background='';
+ $('detailPane').style.background='';
  var ev=state.events.slice().sort(function(a,b){return a.date<b.date?-1:1});
  if(selEvent&&!findEvent(selEvent))selEvent=null;
  $('listPane').innerHTML='<h2>行事</h2>'
@@ -253,16 +255,18 @@ function addForm(kind){
  +'<button class="sub" data-addcancel="'+kind+'">やめる</button></div></div>';
 }
 function renderSodan(){
+ $('listPane').style.background='#f2f8f4';
+ $('detailPane').style.background='#f2f6fc';
  $('detailPane').classList.add('open');
  var shares=state.memos.filter(function(m){return m.kind==='share'}).slice().reverse();
  var sodans=state.memos.filter(function(m){return m.kind!=='share'}).slice().reverse();
  $('listPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
- +'<h2 style="margin:0">共有事項</h2>'
+ +'<h2 style="margin:0;color:#1e7a4c">共有事項</h2>'
  +'<button class="act" id="addShare" style="background:#1e8e5a">共有したいことを追加</button></div>'
  +addForm('share')
  +(shares.length?shares.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">共有事項はまだありません</div>');
  $('detailPane').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
- +'<h2 style="margin:0">相談したいこと</h2>'
+ +'<h2 style="margin:0;color:#1f6fd6">相談したいこと</h2>'
  +'<button class="act" id="addSodan">相談を追加</button></div>'
  +addForm('sodan')
  +(sodans.length?sodans.map(sodanItem).join(''):'<div class="meta" style="margin-top:12px">相談したいことはまだありません</div>');
@@ -316,6 +320,8 @@ function bulletize(el){
  });
 }
 function renderShurei(){
+ $('listPane').style.background='';
+ $('detailPane').style.background='';
  $('detailPane').classList.add('open');
  var sh=(state.shurei||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
  if(selShurei&&!sh.find(function(m){return m.id===selShurei}))selShurei=null;
